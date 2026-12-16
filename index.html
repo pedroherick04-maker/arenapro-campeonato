@@ -71,13 +71,14 @@
   <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/50 font-display font-bold text-xl text-white">
-          AP
-        </div>
+        <button id="champ-logo-btn" onclick="openChampLogoModal()" title="Alterar logo da competição (Admin)" class="relative w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/50 font-display font-bold text-xl text-white overflow-hidden border border-white/15 shrink-0">
+          <span id="champ-logo-content">AP</span>
+        </button>
         <div>
           <div class="flex items-center gap-2">
             <h1 id="champ-title-display" class="font-display text-xl font-bold tracking-wide uppercase text-white">Copa ArenaPro 2026</h1>
             <button onclick="editChampName()" title="Renomear Campeonato" class="admin-only hidden text-slate-400 hover:text-emerald-400 text-xs">✏️</button>
+            <button onclick="openChampLogoModal()" title="Alterar Logo da Competição" class="admin-only hidden px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[10px] font-bold">🖼️ Logo</button>
           </div>
           <div class="flex flex-wrap items-center gap-2 mt-0.5">
             <p class="text-xs text-slate-400">Gestão Oficial • Match Center • Transmissão & Súmula</p>
@@ -640,11 +641,41 @@
     </div>
   </div>
 
+
+  <div id="modal-champ-logo" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold uppercase text-emerald-400">Logo da Competição</h3>
+        <button onclick="closeModal('modal-champ-logo')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Envie uma imagem (PNG, JPG ou WebP) para usar como logo oficial do campeonato no topo do site e nas artes do placar.</p>
+
+      <div class="flex items-center gap-4 bg-slate-950 border border-slate-800 rounded-2xl p-4">
+        <div id="champ-logo-preview" class="w-16 h-16 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-display font-bold text-2xl text-white overflow-hidden shrink-0">AP</div>
+        <div class="space-y-2 flex-1">
+          <label class="inline-block px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">
+            📁 Escolher Imagem da Logo
+            <input type="file" accept="image/*" onchange="handleChampLogoUpload(event)" class="hidden" />
+          </label>
+          <div>
+            <button type="button" onclick="resetChampLogo()" class="text-xs text-rose-400 hover:underline">Restaurar logo padrão (AP)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-champ-logo')" class="px-4 py-2 rounded-lg bg-slate-800 text-xs font-semibold">Cancelar</button>
+        <button onclick="saveChampLogo()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Salvar Logo</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'arenapro_state_v7';
+    const STORAGE_KEY = 'arenapro_state_v8';
 
     const defaultState = {
       champName: 'Copa ArenaPro 2026',
+      champLogo: null,
       categories: ['Sub-11', 'Sub-13', 'Sub-15', 'Sub-17', 'Sub-20', 'Livre'],
       activeCategory: 'Sub-20',
       soundEnabled: true,
@@ -914,6 +945,7 @@
       if (name && name.trim()) {
         state.champName = name.trim();
         document.getElementById('champ-title-display').textContent = state.champName;
+    renderChampLogo();
         saveState();
       }
     }
@@ -2660,11 +2692,79 @@
       `;
     }
 
+
+    let tempChampLogo = state.champLogo || null;
+
+    function renderChampLogo() {
+      const box = document.getElementById('champ-logo-content');
+      if (!box) return;
+      if (state.champLogo) {
+        box.innerHTML = `<img src="${state.champLogo}" alt="Logo da Competição" class="w-full h-full object-contain p-0.5 bg-slate-950" />`;
+      } else {
+        box.textContent = 'AP';
+      }
+    }
+
+    function openChampLogoModal() {
+      if (!isAdmin()) return alert('Apenas o Administrador pode alterar a logo da competição.');
+      tempChampLogo = state.champLogo || null;
+      updateChampLogoPreview();
+      document.getElementById('modal-champ-logo').classList.remove('hidden');
+    }
+
+    function updateChampLogoPreview() {
+      const prev = document.getElementById('champ-logo-preview');
+      if (!prev) return;
+      if (tempChampLogo) {
+        prev.innerHTML = `<img src="${tempChampLogo}" alt="Prévia Logo" class="w-full h-full object-contain p-1 bg-slate-950" />`;
+      } else {
+        prev.textContent = 'AP';
+      }
+    }
+
+    function handleChampLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 256;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const scale = Math.min(size / img.width, size / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          tempChampLogo = canvas.toDataURL('image/png');
+          updateChampLogoPreview();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetChampLogo() {
+      tempChampLogo = null;
+      updateChampLogoPreview();
+    }
+
+    function saveChampLogo() {
+      if (!isAdmin()) return;
+      state.champLogo = tempChampLogo;
+      saveState();
+      renderChampLogo();
+      closeModal('modal-champ-logo');
+    }
+
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
     }
 
     document.getElementById('champ-title-display').textContent = state.champName;
+    renderChampLogo();
     document.getElementById('sound-toggle-btn').textContent = state.soundEnabled ? '🔊 Som On' : '🔇 Mudo';
     syncCategorySelects();
     renderAuthHeader();
