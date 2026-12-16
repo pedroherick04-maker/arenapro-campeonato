@@ -62,6 +62,13 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+  <div id="js-error-banner" class="hidden bg-rose-900 text-white text-xs px-4 py-2 font-mono"></div>
+  <script>
+    window.addEventListener('error', function(e) {
+      const b = document.getElementById('js-error-banner');
+      if (b) { b.classList.remove('hidden'); b.textContent = 'Erro: ' + e.message; }
+    });
+  </script>
 
   <div id="fx-overlay" class="fixed inset-0 z-50 pointer-events-none hidden flex items-center justify-center bg-black/65 backdrop-blur-xs">
     <canvas id="fx-canvas" class="absolute inset-0 w-full h-full"></canvas>
@@ -686,7 +693,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'arenapro_state_v12';
+    const STORAGE_KEY = 'arenapro_state_v13';
 
     const defaultState = {
       champName: 'Copa ArenaPro 2026',
@@ -2313,7 +2320,7 @@
       list.innerHTML = cats.map(c => `
         <div class="flex items-center justify-between bg-slate-950 border border-slate-800 px-3 py-2 rounded-xl text-xs">
           <span class="font-bold text-white">${c}</span>
-          <button onclick="removeCategoryItem('${c.replace(/'/g, "\'")}')" class="text-rose-400 hover:underline">Excluir</button>
+          <button onclick="removeCategoryItem(this.dataset.cat)" data-cat="${c.replace(/"/g, '&quot;')}" class="text-rose-400 hover:underline">Excluir</button>
         </div>
       `).join('');
     }
@@ -2742,7 +2749,7 @@
                     <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-300">${p.pos}</span>
                     <span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/40 text-[10px] font-bold">${pCat}</span>
               ${p.dob ? `<span class="text-[11px] text-slate-400">🎂 ${formatBirthDateBR(p.dob)}</span>` : ''}
-              ${p.cpf ? `<span class="text-[11px] font-mono text-slate-400">🪪 ${editable ? p.cpf : p.cpf.replace(/^(\d{3})\.(\d{3})\.(\d{3})-(\d{2})$/, '$1.***.***-$4')}</span>` : ''}
+              ${p.cpf ? `<span class="text-[11px] font-mono text-slate-400">🪪 ${p.cpf}</span>` : ''}
                     ${disc.yellowCount > 0 && !disc.suspended ? `<span class="px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-300 text-[10px] font-bold">🟨 ${disc.yellowCount} (Pendurado)</span>` : ''}
                     ${disc.suspended ? `<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase">🚫 SUSPENSO (${disc.reason})</span>` : ''}
                   </div>
