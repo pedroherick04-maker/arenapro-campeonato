@@ -77,7 +77,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 id="champ-title-display" class="font-display text-xl font-bold tracking-wide uppercase text-white">Copa ArenaPro 2026</h1>
-            <button onclick="editChampName()" title="Renomear Campeonato" class="text-slate-400 hover:text-emerald-400 text-xs">✏️</button>
+            <button onclick="editChampName()" title="Renomear Campeonato" class="admin-only hidden text-slate-400 hover:text-emerald-400 text-xs">✏️</button>
           </div>
           <p class="text-xs text-slate-400">Gestão Oficial • Match Center • Transmissão & Súmula</p>
         </div>
@@ -100,7 +100,7 @@
         <button onclick="toggleSound()" id="sound-toggle-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700" title="Alternar Som">
           🔊 Som On
         </button>
-        <button onclick="openMatchModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">
+        <button onclick="openMatchModal()" class="admin-only hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">
           + Partida
         </button>
         <div id="auth-header-box"></div>
@@ -169,7 +169,7 @@
             <h3 class="font-display text-xl font-bold uppercase">Fase Final — Mata-Mata</h3>
             <p class="text-xs text-slate-400">Configure os confrontos eliminatórios e avance os vencedores até o título</p>
           </div>
-          <button onclick="autoSeedKnockout()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold">
+          <button onclick="autoSeedKnockout()" class="admin-only hidden px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold">
             ⚡ Puxar Top 8 da Classificação
           </button>
         </div>
@@ -274,7 +274,7 @@
           <h2 class="font-display text-2xl font-bold uppercase">Times & Escudos</h2>
           <p class="text-xs text-slate-400">Cadastre clubes, envie escudos personalizados e gerencie o elenco de atletas</p>
         </div>
-        <button onclick="openTeamModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg">
+        <button onclick="openTeamModal()" class="admin-only hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg">
           + Novo Time
         </button>
       </div>
@@ -547,30 +547,34 @@
     </div>
   </div>
 
-  <div id="modal-auth" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between">
-        <div class="flex gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
-          <button onclick="switchAuthTab('login')" id="auth-tab-login" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">Entrar</button>
-          <button onclick="switchAuthTab('register')" id="auth-tab-register" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400">Criar Conta de Técnico</button>
+        <div class="flex flex-wrap gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <button onclick="switchAuthTab('login')" id="auth-tab-login" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">Entrar (Técnico)</button>
+          <button onclick="switchAuthTab('register')" id="auth-tab-register" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400">Cadastrar Técnico & Time</button>
+          <button onclick="switchAuthTab('admin')" id="auth-tab-admin" class="px-3 py-1.5 rounded-lg text-xs font-bold text-amber-400">🔒 Admin</button>
         </div>
         <button onclick="closeModal('modal-auth')" class="text-slate-400 hover:text-white">✕</button>
       </div>
 
       <div id="auth-login-view" class="space-y-3">
+        <div class="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-3 text-xs text-emerald-200">
+          Área exclusiva para <strong>Técnicos</strong> gerenciarem seu clube, escudo e elenco de atletas.
+        </div>
         <div>
-          <label class="text-xs text-slate-400 block mb-1">E-mail</label>
+          <label class="text-xs text-slate-400 block mb-1">E-mail do Técnico</label>
           <input id="login-email" type="email" placeholder="tecnico@arenapro.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="text-xs text-slate-400 block mb-1">Senha</label>
           <input id="login-pass" type="password" placeholder="••••••" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <div class="flex items-center justify-between pt-1">
           <button onclick="fillDemoCoach()" class="text-xs text-emerald-400 hover:underline">Preencher Conta Demo (Técnico)</button>
-          <button onclick="loginAsAdmin()" class="text-xs text-amber-400 hover:underline">Entrar como Organizador (Admin)</button>
+          <button onclick="switchAuthTab('register')" class="text-xs text-slate-400 hover:text-white">Não tem conta? Cadastre-se</button>
         </div>
-        <button onclick="submitLogin()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Acessar Painel</button>
+        <button onclick="submitLogin()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Entrar no Painel do Técnico</button>
       </div>
 
       <div id="auth-register-view" class="hidden space-y-3">
@@ -620,16 +624,50 @@
 
         <button onclick="submitCoachRegister()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Criar Conta, Cadastrar Time & Elenco</button>
       </div>
+
+      <div id="auth-admin-view" class="hidden space-y-3">
+        <div class="bg-amber-950/30 border border-amber-700/50 rounded-xl p-3 text-xs text-amber-200">
+          <strong>Acesso Restrito ao Organizador:</strong> Apenas o administrador autenticado pode criar partidas, editar placares, gerenciar mata-mata e alterar configurações do campeonato.
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">E-mail do Administrador</label>
+          <input id="admin-login-email" type="email" placeholder="admin@arenapro.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Senha do Administrador</label>
+          <input id="admin-login-pass" type="password" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button onclick="submitAdminLogin()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">🔓 Entrar como Administrador</button>
+      </div>
+
+      <div id="auth-admin-settings" class="hidden border-t border-slate-800 pt-4 space-y-3">
+        <div class="text-xs font-bold uppercase text-amber-400">⚙️ Alterar Credenciais do Administrador</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Novo E-mail Admin</label>
+            <input id="admin-new-email" type="email" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Nova Senha Admin</label>
+            <input id="admin-new-pass" type="password" placeholder="Nova senha" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="updateAdminCredentials()" class="flex-1 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Salvar Novo Login Admin</button>
+          <button onclick="logoutUser()" class="px-4 py-2 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200 text-xs font-bold">Sair</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'arenapro_state_v4';
+    const STORAGE_KEY = 'arenapro_state_v5';
 
     const defaultState = {
       champName: 'Copa ArenaPro 2026',
       soundEnabled: true,
-      currentUser: { role: 'admin', name: 'Organizador Geral', email: 'admin@arenapro.com', teamId: null },
+      adminAccount: { name: 'Organizador Geral', email: 'admin@arenapro.com', pass: 'admin123' },
+      currentUser: null,
       coaches: [
         { id: 'c1', name: 'Técnico Demo', email: 'tecnico@arenapro.com', pass: '123456', teamId: 't1' }
       ],
@@ -891,6 +929,17 @@
       draw();
     }
 
+    function isAdmin() {
+      return state.currentUser && state.currentUser.role === 'admin';
+    }
+
+    function applyRoleVisibility() {
+      const admin = isAdmin();
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !admin);
+      });
+    }
+
     function getTeam(id) {
       return state.teams.find(t => t.id === id) || { id: '', name: 'A Definir', abbr: 'TBD', color1: '#334155', color2: '#94a3b8', style: 'classic', customLogo: null, players: [] };
     }
@@ -953,7 +1002,7 @@
       if (tab === 'awards') renderAwards();
     }
 
-    function editChampName() {
+    function editChampName() { if (!isAdmin()) return;
       const name = prompt('Nome do Campeonato:', state.champName);
       if (name && name.trim()) {
         state.champName = name.trim();
@@ -1071,8 +1120,10 @@
               <button onclick="openMatchCenterFor('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">⚽ Match Center</button>
               <div class="flex items-center gap-1.5">
                 <button onclick="openSheetModal('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-indigo-300 text-xs font-semibold">🖨️ Súmula</button>
-                <button onclick="openMatchModal('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">✏️</button>
-                <button onclick="deleteMatch('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-400 text-xs">🗑️</button>
+                ${isAdmin() ? `
+                  <button onclick="openMatchModal('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">✏️</button>
+                  <button onclick="deleteMatch('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-400 text-xs">🗑️</button>
+                ` : ''}
               </div>
             </div>
           </div>
@@ -1094,19 +1145,19 @@
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
               <div class="flex justify-between text-slate-400 font-semibold">
                 <span>${tie.label}</span>
-                ${st.key !== 'final' ? `<button onclick="advanceKnockout('${st.key}', ${i})" class="text-emerald-400 hover:underline">Avançar Vencedor →</button>` : '<span>🏆 Título</span>'}
+                ${isAdmin() && st.key !== 'final' ? `<button onclick="advanceKnockout('${st.key}', ${i})" class="text-emerald-400 hover:underline">Avançar Vencedor →</button>` : st.key === 'final' ? '<span>🏆 Título</span>' : ''}
               </div>
               <div class="flex items-center gap-2">
-                <select onchange="updateTie('${st.key}', ${i}, 'homeId', this.value)" class="flex-1 bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs">
+                <select ${isAdmin() ? '' : 'disabled'} onchange="updateTie('${st.key}', ${i}, 'homeId', this.value)" class="flex-1 bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs disabled:opacity-80">
                   ${options.replace(`value="${tie.homeId}"`, `value="${tie.homeId}" selected`)}
                 </select>
-                <input type="number" min="0" value="${tie.homeScore}" onchange="updateTie('${st.key}', ${i}, 'homeScore', +this.value)" class="w-12 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-center font-bold" />
+                <input ${isAdmin() ? '' : 'disabled'} type="number" min="0" value="${tie.homeScore}" onchange="updateTie('${st.key}', ${i}, 'homeScore', +this.value)" class="w-12 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-center font-bold disabled:opacity-80" />
               </div>
               <div class="flex items-center gap-2">
-                <select onchange="updateTie('${st.key}', ${i}, 'awayId', this.value)" class="flex-1 bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs">
+                <select ${isAdmin() ? '' : 'disabled'} onchange="updateTie('${st.key}', ${i}, 'awayId', this.value)" class="flex-1 bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs disabled:opacity-80">
                   ${options.replace(`value="${tie.awayId}"`, `value="${tie.awayId}" selected`)}
                 </select>
-                <input type="number" min="0" value="${tie.awayScore}" onchange="updateTie('${st.key}', ${i}, 'awayScore', +this.value)" class="w-12 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-center font-bold" />
+                <input ${isAdmin() ? '' : 'disabled'} type="number" min="0" value="${tie.awayScore}" onchange="updateTie('${st.key}', ${i}, 'awayScore', +this.value)" class="w-12 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-center font-bold disabled:opacity-80" />
               </div>
             </div>
           `).join('')}
@@ -1146,7 +1197,7 @@
       renderKnockout();
     }
 
-    function openMatchModal(matchId = null) {
+    function openMatchModal(matchId = null) { if (!isAdmin()) return alert('Acesso restrito ao Administrador.');
       const m = state.matches.find(x => x.id === matchId);
       document.getElementById('modal-match-title').textContent = m ? 'Editar Partida' : 'Nova Partida';
       document.getElementById('match-edit-id').value = m ? m.id : '';
@@ -1174,7 +1225,7 @@
       document.getElementById('modal-match').classList.remove('hidden');
     }
 
-    function saveMatch() {
+    function saveMatch() { if (!isAdmin()) return;
       const id = document.getElementById('match-edit-id').value;
       const homeId = document.getElementById('match-home-select').value;
       const awayId = document.getElementById('match-away-select').value;
@@ -1221,7 +1272,7 @@
       renderMatchCenter();
     }
 
-    function deleteMatch(id) {
+    function deleteMatch(id) { if (!isAdmin()) return;
       if (!confirm('Excluir esta partida?')) return;
       state.matches = state.matches.filter(m => m.id !== id);
       if (selectedMatchId === id) selectedMatchId = state.matches[0]?.id || null;
@@ -1286,6 +1337,7 @@
 
       const home = getTeam(m.homeId);
       const away = getTeam(m.awayId);
+      const admin = isAdmin();
 
       workspace.innerHTML = `
         <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-6">
@@ -1295,13 +1347,10 @@
                 ${['Pré-Jogo', '1º Tempo', 'Intervalo', '2º Tempo', 'Prorrogação', 'Pênaltis', 'Encerrado'].map(p => `<option value="${p}" ${m.period === p ? 'selected' : ''}>${p}</option>`).join('')}
               </select>
               <div id="mc-clock-display" class="font-mono text-2xl font-black bg-black px-4 py-1 rounded-xl border border-slate-800 text-white">${formatClock(m.seconds)}</div>
-              <button onclick="isClockRunning = !isClockRunning; renderMatchCenter()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">${isClockRunning ? '⏸ Pausar' : '▶ Iniciar'}</button>
-              <button onclick="addMinute()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">+1'</button>
-              <button onclick="resetClock()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">↺</button>
+              ${admin ? `<button onclick="isClockRunning = !isClockRunning; renderMatchCenter()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">${isClockRunning ? '⏸ Pausar' : '▶ Iniciar'}</button><button onclick="addMinute()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">+1'</button><button onclick="resetClock()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">↺</button>` : ''}
             </div>
             <div class="flex items-center gap-2">
-              ${m.status !== 'live' ? `<button onclick="setMatchStatus('live')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">● Colocar Ao Vivo</button>` : ''}
-              ${m.status !== 'finished' ? `<button onclick="finishMatch()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">🏁 Encerrar Partida</button>` : `<span class="px-3 py-1.5 rounded-lg bg-slate-800 text-emerald-400 text-xs font-bold">✔ Partida Encerrada</span>`}
+              ${admin ? `${m.status !== 'live' ? `<button onclick="setMatchStatus('live')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">● Colocar Ao Vivo</button>` : ''} ${m.status !== 'finished' ? `<button onclick="finishMatch()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">🏁 Encerrar Partida</button>` : `<span class="px-3 py-1.5 rounded-lg bg-slate-800 text-emerald-400 text-xs font-bold">✔ Partida Encerrada</span>`}` : `<span class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">👁️ Modo Espectador</span>`}
             </div>
           </div>
 
@@ -1334,7 +1383,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="${admin ? 'grid' : 'hidden'} grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2">
               <div class="text-xs font-bold uppercase text-slate-400 mb-2">Ações • ${home.name}</div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -1402,7 +1451,7 @@
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between">
                 <h4 class="font-display text-base font-bold uppercase text-slate-300">Linha do Tempo (Minuto a Minuto)</h4>
-                <button onclick="undoLastEvent()" class="text-xs text-rose-400 hover:underline">↩ Desfazer Último</button>
+                ${admin ? `<button onclick="undoLastEvent()" class="text-xs text-rose-400 hover:underline">↩ Desfazer Último</button>` : ''}
               </div>
               <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
                 ${m.events.length ? [...m.events].reverse().map(ev => {
@@ -1453,7 +1502,7 @@
       `;
     }
 
-    function adjustStat(field, delta) {
+    function adjustStat(field, delta) { if (!isAdmin()) return;
       const m = state.matches.find(x => x.id === selectedMatchId);
       if (!m) return;
       m.stats[field] = Math.max(0, (m.stats[field] || 0) + delta);
@@ -1462,7 +1511,7 @@
       updateTvOverlay();
     }
 
-    function updateMatchField(field, val) {
+    function updateMatchField(field, val) { if (!isAdmin()) return;
       const m = state.matches.find(x => x.id === selectedMatchId);
       if (!m) return;
       m[field] = val;
@@ -1487,7 +1536,7 @@
       renderMatchCenter();
     }
 
-    function setMatchStatus(status) {
+    function setMatchStatus(status) { if (!isAdmin()) return;
       const m = state.matches.find(x => x.id === selectedMatchId);
       if (!m) return;
       m.status = status;
@@ -1497,7 +1546,7 @@
       renderMatches();
     }
 
-    function finishMatch() {
+    function finishMatch() { if (!isAdmin()) return;
       if (!confirm('Encerrar partida oficialmente e atualizar a tabela de classificação?')) return;
       const m = state.matches.find(x => x.id === selectedMatchId);
       if (!m) return;
@@ -1557,7 +1606,7 @@
       document.getElementById('modal-event').classList.remove('hidden');
     }
 
-    function confirmMatchEvent() {
+    function confirmMatchEvent() { if (!isAdmin()) return;
       const m = state.matches.find(x => x.id === selectedMatchId);
       if (!m) return;
       const side = document.getElementById('ev-team-side').value;
@@ -1593,7 +1642,7 @@
       updateTvOverlay();
     }
 
-    function undoLastEvent() {
+    function undoLastEvent() { if (!isAdmin()) return;
       const m = state.matches.find(x => x.id === selectedMatchId);
       if (!m || !m.events.length) return;
       const last = m.events.pop();
@@ -1648,6 +1697,7 @@
         <div class="flex justify-between"><span>${m.stats.homeCorners}</span><span class="text-slate-400">Escanteios</span><span>${m.stats.awayCorners}</span></div>
       `;
 
+      document.getElementById('live-quick-actions').parentElement.classList.toggle('hidden', !isAdmin());
       document.getElementById('live-quick-actions').innerHTML = `
         <button onclick="openEventModal('home', 'goal')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">⚽ Gol ${home.abbr}</button>
         <button onclick="openEventModal('away', 'goal')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">⚽ Gol ${away.abbr}</button>
@@ -1967,33 +2017,47 @@
       const box = document.getElementById('auth-header-box');
       const myTeamNav = document.getElementById('nav-my-team');
       const u = state.currentUser;
+      applyRoleVisibility();
       if (!u) {
-        myTeamNav.classList.add('hidden');
-        box.innerHTML = `<button onclick="openAuthModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">👤 Entrar / Técnico</button>`;
+        myTeamNav.classList.remove('hidden');
+        box.innerHTML = `<button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm">👤 Entrar / Técnico</button>`;
         return;
       }
       myTeamNav.classList.toggle('hidden', u.role !== 'coach');
-      const roleTag = u.role === 'admin' ? 'Admin' : `Técnico • ${getTeam(u.teamId).abbr}`;
+      const roleTag = u.role === 'admin' ? 'Admin (Organizador)' : `Técnico • ${getTeam(u.teamId).abbr}`;
       box.innerHTML = `
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1">
           <div class="text-right">
             <div class="text-[11px] font-bold text-white leading-tight">${u.name}</div>
-            <div class="text-[10px] text-emerald-400 leading-tight">${roleTag}</div>
+            <div class="text-[10px] ${u.role === 'admin' ? 'text-amber-400' : 'text-emerald-400'} leading-tight">${roleTag}</div>
           </div>
-          <button onclick="openAuthModal()" class="text-xs text-slate-400 hover:text-white ml-1" title="Trocar Conta">⇄</button>
+          <button onclick="openAuthModal()" class="text-xs text-slate-400 hover:text-white ml-1" title="Conta / Sair">⚙️</button>
+          <button onclick="logoutUser()" class="text-xs text-rose-400 hover:text-rose-300 ml-1" title="Sair">🚪</button>
         </div>
       `;
     }
 
-    function openAuthModal() {
+    function openAuthModal(defaultTab = 'login') {
+      switchAuthTab(defaultTab);
+      const adminSettings = document.getElementById('auth-admin-settings');
+      if (isAdmin()) {
+        adminSettings.classList.remove('hidden');
+        document.getElementById('admin-new-email').value = state.adminAccount?.email || 'admin@arenapro.com';
+        document.getElementById('admin-new-pass').value = '';
+      } else {
+        adminSettings.classList.add('hidden');
+      }
       document.getElementById('modal-auth').classList.remove('hidden');
     }
 
     function switchAuthTab(tab) {
       document.getElementById('auth-login-view').classList.toggle('hidden', tab !== 'login');
       document.getElementById('auth-register-view').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('auth-admin-view').classList.toggle('hidden', tab !== 'admin');
+
       document.getElementById('auth-tab-login').className = tab === 'login' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400';
       document.getElementById('auth-tab-register').className = tab === 'register' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400';
+      document.getElementById('auth-tab-admin').className = tab === 'admin' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-amber-400';
     }
 
     function fillDemoCoach() {
@@ -2001,12 +2065,40 @@
       document.getElementById('login-pass').value = '123456';
     }
 
-    function loginAsAdmin() {
-      state.currentUser = { role: 'admin', name: 'Organizador Geral', email: 'admin@arenapro.com', teamId: null };
+    function submitAdminLogin() {
+      const email = document.getElementById('admin-login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('admin-login-pass').value;
+      const adminAcc = state.adminAccount || { name: 'Organizador Geral', email: 'admin@arenapro.com', pass: 'admin123' };
+
+      if (email !== adminAcc.email.toLowerCase() || pass !== adminAcc.pass) {
+        return alert('E-mail ou senha de Administrador incorretos.');
+      }
+      state.currentUser = { role: 'admin', name: adminAcc.name, email: adminAcc.email, teamId: null };
       saveState();
       renderAuthHeader();
       closeModal('modal-auth');
-      renderTeams();
+      switchTab(activeTab);
+    }
+
+    function updateAdminCredentials() {
+      if (!isAdmin()) return;
+      const newEmail = document.getElementById('admin-new-email').value.trim();
+      const newPass = document.getElementById('admin-new-pass').value.trim();
+      if (!newEmail || !newPass) return alert('Preencha o novo e-mail e a nova senha.');
+      state.adminAccount = { ...state.adminAccount, email: newEmail, pass: newPass };
+      state.currentUser.email = newEmail;
+      saveState();
+      renderAuthHeader();
+      alert('E-mail e senha do Administrador atualizados com sucesso!');
+      closeModal('modal-auth');
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      saveState();
+      renderAuthHeader();
+      closeModal('modal-auth');
+      switchTab('myteam');
     }
 
     function submitLogin() {
@@ -2065,7 +2157,17 @@
       const box = document.getElementById('myteam-content');
       const u = state.currentUser;
       if (!u || u.role !== 'coach') {
-        box.innerHTML = `<div class="bg-slate-900 p-8 rounded-2xl text-center text-slate-400">Faça login como Técnico para gerenciar seu time e elenco.</div>`;
+        box.innerHTML = `
+          <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl text-center max-w-lg mx-auto space-y-4">
+            <div class="text-4xl">📋</div>
+            <h2 class="font-display text-2xl font-bold uppercase text-white">Área Exclusiva do Técnico</h2>
+            <p class="text-xs text-slate-400">Entre com sua conta de técnico ou cadastre seu time agora mesmo para gerenciar escudo, cores e elenco de jogadores.</p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="openAuthModal('login')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">👤 Entrar como Técnico</button>
+              <button onclick="openAuthModal('register')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">+ Cadastrar Novo Técnico & Time</button>
+            </div>
+          </div>
+        `;
         return;
       }
       const t = getTeam(u.teamId);
@@ -2395,10 +2497,11 @@
     document.getElementById('sound-toggle-btn').textContent = state.soundEnabled ? '🔊 Som On' : '🔇 Mudo';
     renderAuthHeader();
     updateLiveBadge();
-    switchTab('standings');
+    switchTab('myteam');
+    if (!state.currentUser) {
+      openAuthModal('login');
+    }
     startGlobalClock();
   </script>
 </body>
 </html>
-index_arenapro.html
-Exibindo index_arenapro.html.
