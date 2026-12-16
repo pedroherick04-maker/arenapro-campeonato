@@ -315,9 +315,9 @@
           <label class="text-xs text-slate-400 block mb-1">Sigla (3 letras)</label>
           <input id="team-abbr" type="text" maxlength="3" placeholder="RMA" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm uppercase" />
         </div>
-        <div>
-          <label class="text-xs text-slate-400 block mb-1">Categoria</label>
-          <select id="team-category" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-xs font-semibold text-emerald-300"></select>
+        <div class="sm:col-span-4">
+          <label class="text-xs text-slate-400 block mb-1">Categorias Sub que o Time Disputa (selecione uma ou várias)</label>
+          <div id="team-categories-checkboxes" class="flex flex-wrap gap-2 bg-slate-950 border border-slate-700 rounded-lg p-2.5"></div>
         </div>
       </div>
 
@@ -380,18 +380,34 @@
         <button onclick="closeModal('modal-roster')" class="text-slate-400 hover:text-white">✕</button>
       </div>
 
-      <div id="roster-add-form" class="grid grid-cols-12 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
-        <input id="player-num" type="number" min="1" max="99" placeholder="Nº" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-center" />
-        <input id="player-name" type="text" placeholder="Nome do Jogador" class="col-span-5 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
-        <select id="player-pos" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs">
-          <option value="GOL">GOL - Goleiro</option>
-          <option value="ZAG">ZAG - Zagueiro</option>
-          <option value="LAT">LAT - Lateral</option>
-          <option value="VOL">VOL - Volante</option>
-          <option value="MEI">MEI - Meia</option>
-          <option value="ATA" selected>ATA - Atacante</option>
-        </select>
-        <button onclick="addPlayerToRoster()" class="col-span-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold">+ Add</button>
+      <div id="roster-add-form" class="space-y-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
+        <div class="text-[11px] text-amber-300 font-semibold">* Campos obrigatórios para cadastrar jogador: <strong>Foto, Nome, CPF e Data de Nascimento</strong></div>
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <label class="col-span-3 sm:col-span-2 flex flex-col items-center justify-center cursor-pointer bg-slate-900 hover:bg-slate-800 border border-amber-500/50 rounded-lg py-1.5 text-[10px] text-emerald-300 font-bold" title="Foto Obrigatória do Jogador">
+            <span id="player-photo-preview">📷 Foto *</span>
+            <input id="player-photo-file" type="file" accept="image/*" onchange="handlePlayerPhotoInput(event, false)" class="hidden" />
+          </label>
+          <input id="player-num" type="number" min="1" max="99" placeholder="Nº" class="col-span-2 sm:col-span-1 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-2 text-xs text-center" />
+          <input id="player-name" type="text" placeholder="Nome completo *" class="col-span-7 sm:col-span-5 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+          <select id="player-pos" class="col-span-6 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-2 text-xs">
+            <option value="GOL">GOL</option>
+            <option value="ZAG">ZAG</option>
+            <option value="LAT">LAT</option>
+            <option value="VOL">VOL</option>
+            <option value="MEI">MEI</option>
+            <option value="ATA" selected>ATA</option>
+          </select>
+          <select id="player-category" class="col-span-6 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-2 text-xs font-bold text-emerald-300"></select>
+        </div>
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <div class="col-span-6 sm:col-span-5">
+            <input id="player-cpf" type="text" maxlength="14" oninput="this.value = formatCPF(this.value)" placeholder="CPF * (000.000.000-00)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono" />
+          </div>
+          <div class="col-span-6 sm:col-span-4">
+            <input id="player-dob" type="date" title="Data de Nascimento *" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200" />
+          </div>
+          <button onclick="addPlayerToRoster()" class="col-span-12 sm:col-span-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg py-2 text-xs font-bold">+ Adicionar Jogador</button>
+        </div>
       </div>
 
       <div id="roster-list" class="divide-y divide-slate-800 max-h-80 overflow-y-auto"></div>
@@ -593,14 +609,13 @@
             <input id="reg-team-color2" type="color" value="#ffffff" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg" />
           </div>
         </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Categorias Sub que o Time Disputa (ex: Sub-11, Sub-13)</label>
+          <div id="reg-team-categories-checkboxes" class="flex flex-wrap gap-2 bg-slate-950 border border-slate-700 rounded-lg p-2.5"></div>
+        </div>
 
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
-          <div class="text-xs font-bold text-slate-300">Lançar Jogadores Iniciais (Opcional — um por linha)</div>
-          <p class="text-[11px] text-slate-400">Formato: <code class="text-emerald-400">Número - Nome - Posição</code> (ex: <code>1 - Marcos - GOL</code>)</p>
-          <textarea id="reg-initial-players" rows="4" placeholder="1 - Marcos Silva - GOL
-4 - Rafael Costa - ZAG
-10 - Lucas Lima - MEI
-9 - Gabriel Souza - ATA" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs font-mono"></textarea>
+        <div class="bg-amber-950/30 border border-amber-700/40 rounded-xl p-3 text-[11px] text-amber-200">
+          Após criar a conta do técnico, você será direcionado ao painel <strong>Meu Time</strong> para cadastrar os jogadores com <strong>Foto, CPF e Data de Nascimento</strong> obrigatórios.
         </div>
 
         <button onclick="submitCoachRegister()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Criar Conta, Cadastrar Time & Elenco</button>
@@ -671,7 +686,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'arenapro_state_v8';
+    const STORAGE_KEY = 'arenapro_state_v11';
 
     const defaultState = {
       champName: 'Copa ArenaPro 2026',
@@ -878,6 +893,131 @@
       });
     }
 
+
+
+    function formatCPF(val) {
+      const digits = (val || '').replace(/\D/g, '').slice(0, 11);
+      if (digits.length <= 3) return digits;
+      if (digits.length <= 6) return `${digits.slice(0,3)}.${digits.slice(3)}`;
+      if (digits.length <= 9) return `${digits.slice(0,3)}.${digits.slice(3,6)}.${digits.slice(6)}`;
+      return `${digits.slice(0,3)}.${digits.slice(3,6)}.${digits.slice(6,9)}-${digits.slice(9,11)}`;
+    }
+
+    function isValidCPF(cpf) {
+      const d = (cpf || '').replace(/\D/g, '');
+      if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+      let sum = 0;
+      for (let i = 0; i < 9; i++) sum += parseInt(d[i], 10) * (10 - i);
+      let rev = 11 - (sum % 11);
+      if (rev >= 10) rev = 0;
+      if (rev !== parseInt(d[9], 10)) return false;
+      sum = 0;
+      for (let i = 0; i < 10; i++) sum += parseInt(d[i], 10) * (11 - i);
+      rev = 11 - (sum % 11);
+      if (rev >= 10) rev = 0;
+      return rev === parseInt(d[10], 10);
+    }
+
+    function formatBirthDateBR(isoDate) {
+      if (!isoDate || !isoDate.includes('-')) return isoDate || '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getTeamCategories(team) {
+      if (!team) return [];
+      if (Array.isArray(team.categories)) return team.categories;
+      if (team.category) return [team.category];
+      return [];
+    }
+
+    function teamPlaysInCategory(team, cat) {
+      if (!cat || cat === 'all') return true;
+      return getTeamCategories(team).includes(cat);
+    }
+
+    function renderPlayerPhoto(player, size = 32) {
+      if (player && player.photo) {
+        return `<img src="${player.photo}" alt="${player.name}" style="width:${size}px;height:${size}px;" class="rounded-full object-cover border border-slate-700 shrink-0" />`;
+      }
+      const num = player && player.num ? player.num : '?';
+      return `<span style="width:${size}px;height:${size}px;" class="rounded-full bg-slate-800 border border-slate-700 font-mono font-bold text-xs flex items-center justify-center text-emerald-400 shrink-0">#${num}</span>`;
+    }
+
+    // Regra disciplinar por categoria:
+    // 2 cartões amarelos acumulados ou 1 cartão vermelho = SUSPENSO na próxima partida daquela categoria.
+    function getPlayerSuspensionStatus(teamId, playerName, category) {
+      const cat = category || 'Sub-20';
+      const teamMatches = state.matches
+        .filter(m => (m.category || 'Sub-20') === cat && (m.homeId === teamId || m.awayId === teamId))
+        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.time || '').localeCompare(b.time || '') || a.id.localeCompare(b.id));
+
+      let yellowCycle = 0;
+      let suspended = false;
+      let reason = '';
+
+      for (const m of teamMatches) {
+        const side = m.homeId === teamId ? 'home' : 'away';
+        const pEvents = (m.events || []).filter(e => e.side === side && (e.player || '').trim().toLowerCase() === (playerName || '').trim().toLowerCase());
+
+        if (suspended && m.status === 'finished') {
+          suspended = false;
+          reason = '';
+          yellowCycle = 0;
+        }
+
+        for (const ev of pEvents) {
+          if (ev.type === 'yellow') {
+            yellowCycle++;
+            if (yellowCycle >= 2) {
+              suspended = true;
+              reason = '2 Cartões Amarelos';
+            }
+          } else if (ev.type === 'red') {
+            suspended = true;
+            reason = 'Cartão Vermelho';
+          }
+        }
+      }
+
+      return { suspended, yellowCount: yellowCycle, reason };
+    }
+
+    let tempPlayerPhoto = null;
+    let tempMyPlayerPhoto = null;
+
+    function handlePlayerPhotoInput(event, isMyTeam = false) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 160;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const scale = Math.max(size / img.width, size / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          if (isMyTeam) {
+            tempMyPlayerPhoto = dataUrl;
+            const prev = document.getElementById('my-player-photo-preview');
+            if (prev) prev.innerHTML = `<img src="${dataUrl}" class="w-8 h-8 rounded-full object-cover border border-emerald-500" />`;
+          } else {
+            tempPlayerPhoto = dataUrl;
+            const prev = document.getElementById('player-photo-preview');
+            if (prev) prev.innerHTML = `<img src="${dataUrl}" class="w-8 h-8 rounded-full object-cover border border-emerald-500" />`;
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function getTeam(id) {
       return state.teams.find(t => t.id === id) || { id: '', name: 'A Definir', abbr: 'TBD', color1: '#334155', color2: '#94a3b8', style: 'classic', customLogo: null, players: [] };
     }
@@ -955,7 +1095,8 @@
       state.teams.forEach(t => {
         table[t.id] = { team: t, pts: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, sg: 0 };
       });
-      state.matches.filter(m => m.status === 'finished').forEach(m => {
+      const activeCat = state.activeCategory || 'all';
+      state.matches.filter(m => m.status === 'finished' && (activeCat === 'all' || (m.category || 'Sub-20') === activeCat)).forEach(m => {
         const h = table[m.homeId];
         const a = table[m.awayId];
         if (!h || !a) return;
@@ -975,7 +1116,7 @@
 
     function renderStandings() {
       const activeCat = state.activeCategory || 'all';
-      const rows = calculateStandings().filter(r => activeCat === 'all' || (r.team.category || 'Sub-20') === activeCat);
+      const rows = calculateStandings().filter(r => teamPlaysInCategory(r.team, activeCat));
       const tbody = document.getElementById('standings-body');
       if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-xs text-slate-400">Nenhum time cadastrado nesta categoria ainda.</td></tr>`;
@@ -1150,7 +1291,10 @@
       document.getElementById('modal-match-title').textContent = m ? 'Editar Partida' : 'Nova Partida';
       document.getElementById('match-edit-id').value = m ? m.id : '';
 
-      const opts = state.teams.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      const targetCat = m ? (m.category || 'Sub-20') : (state.activeCategory && state.activeCategory !== 'all' ? state.activeCategory : 'Sub-20');
+      const eligibleTeams = state.teams.filter(t => teamPlaysInCategory(t, targetCat));
+      const listToUse = eligibleTeams.length >= 2 ? eligibleTeams : state.teams;
+      const opts = listToUse.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
       document.getElementById('match-home-select').innerHTML = opts;
       document.getElementById('match-away-select').innerHTML = opts;
 
@@ -1536,8 +1680,21 @@
       document.getElementById('ev-minute').value = Math.max(1, Math.ceil(m.seconds / 60));
 
       const team = getTeam(side === 'home' ? m.homeId : m.awayId);
+      const matchCat = m.category || 'Sub-20';
+      const discCheck = getPlayerSuspensionStatus(team.id, player, matchCat);
+      if (discCheck.suspended) {
+        if (!confirm(`⚠️ ATENÇÃO: O jogador "${player}" está SUSPENSO nesta partida (${discCheck.reason} na categoria ${matchCat}). Deseja registrar mesmo assim?`)) {
+          return;
+        }
+      }
+      const matchCat = m.category || 'Sub-20';
+      const catPlayers = (team.players || []).filter(p => (p.category || getTeamCategories(team)[0] || 'Sub-20') === matchCat);
       const datalist = document.getElementById('ev-player-suggestions');
-      datalist.innerHTML = (team.players || []).map(p => `<option value="${p.name}">#${p.num} (${p.pos})</option>`).join('');
+      datalist.innerHTML = catPlayers.map(p => {
+        const disc = getPlayerSuspensionStatus(team.id, p.name, matchCat);
+        const tag = disc.suspended ? ' [🚫 SUSPENSO]' : disc.yellowCount === 1 ? ' [🟨 Pendurado]' : '';
+        return `<option value="${p.name}">#${p.num} (${p.pos} • ${matchCat})${tag}</option>`;
+      }).join('');
 
       const titles = {
         goal: `⚽ Gol — ${team.name}`,
@@ -1767,7 +1924,7 @@
     function renderTeams() {
       const grid = document.getElementById('teams-grid');
       const activeCat = state.activeCategory || 'all';
-      const visibleTeams = state.teams.filter(t => activeCat === 'all' || (t.category || 'Sub-20') === activeCat);
+      const visibleTeams = state.teams.filter(t => teamPlaysInCategory(t, activeCat));
       if (!visibleTeams.length) {
         grid.innerHTML = `<div class="col-span-full text-center py-12 bg-slate-900 border border-slate-800 rounded-2xl space-y-3">
           <div class="text-3xl">🛡️</div>
@@ -1779,6 +1936,8 @@
       grid.innerHTML = visibleTeams.map(t => {
         const editable = canEditTeam(t.id);
         const canDelete = isAdmin() || editable;
+        const teamCats = getTeamCategories(t);
+        const catPlayersCount = activeCat === 'all' ? (t.players || []).length : (t.players || []).filter(p => (p.category || teamCats[0] || 'Sub-20') === activeCat).length;
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
             <div class="flex items-center justify-between gap-3">
@@ -1786,11 +1945,10 @@
                 ${renderShield(t, 52)}
                 <div>
                   <h3 class="font-bold text-base text-white">${t.name}</h3>
-                  <div class="flex items-center gap-2 text-xs text-slate-400">
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400 mt-1">
                     <span class="font-mono font-bold text-slate-300">${t.abbr}</span>
-                    <span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-bold">${t.category || 'Sub-20'}</span>
-                    <span>•</span>
-                    <span>${(t.players || []).length} jogadores</span>
+                    ${teamCats.map(c => `<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-bold">${c}</span>`).join('')}
+                    <span>• ${catPlayersCount} atleta(s)</span>
                   </div>
                 </div>
               </div>
@@ -1816,6 +1974,21 @@
       }).join('');
     }
 
+    function renderTeamCategoriesCheckboxes(selectedCats) {
+      const box = document.getElementById('team-categories-checkboxes');
+      if (!box) return;
+      const cats = getCategories();
+      box.innerHTML = cats.map(c => {
+        const checked = selectedCats.includes(c) ? 'checked' : '';
+        return `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 cursor-pointer text-xs font-semibold text-emerald-300 hover:border-emerald-500">
+            <input type="checkbox" name="team-cat-opt" value="${c}" ${checked} class="accent-emerald-500" />
+            <span>${c}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
     function openTeamModal(teamId = null) {
       const t = state.teams.find(x => x.id === teamId);
       if (t && !canEditTeam(t.id)) return alert('Você só pode editar o seu próprio time.');
@@ -1823,7 +1996,8 @@
       document.getElementById('team-edit-id').value = t ? t.id : '';
       syncCategorySelects();
       document.getElementById('team-name').value = t ? t.name : '';
-      document.getElementById('team-category').value = t ? (t.category || 'Sub-20') : (state.activeCategory && state.activeCategory !== 'all' ? state.activeCategory : 'Sub-20');
+      const defaultCats = t ? getTeamCategories(t) : [state.activeCategory && state.activeCategory !== 'all' ? state.activeCategory : 'Sub-20'];
+      renderTeamCategoriesCheckboxes(defaultCats);
       document.getElementById('team-abbr').value = t ? t.abbr : '';
       document.getElementById('team-color1').value = t ? t.color1 : '#10b981';
       document.getElementById('team-color2').value = t ? t.color2 : '#ffffff';
@@ -1887,8 +2061,12 @@
       const abbr = (document.getElementById('team-abbr').value.trim() || name.slice(0, 3)).toUpperCase();
       if (!name) return alert('Informe o nome do time.');
 
+      const checkedCats = Array.from(document.querySelectorAll('input[name="team-cat-opt"]:checked')).map(el => el.value);
+      if (!checkedCats.length) return alert('⚠️ Marque pelo menos uma categoria Sub que o time vai disputar (ex: Sub-11, Sub-13).');
+      const finalCats = checkedCats;
       const payload = {
-        category: document.getElementById('team-category')?.value || 'Sub-20',
+        category: finalCats[0],
+        categories: finalCats,
         name,
         abbr,
         color1: document.getElementById('team-color1').value,
@@ -1932,6 +2110,15 @@
       activeRosterTeamId = teamId;
       const t = getTeam(teamId);
       const editable = canEditTeam(teamId);
+      tempPlayerPhoto = null;
+      const prev = document.getElementById('player-photo-preview');
+      if (prev) prev.innerHTML = '📷 Foto';
+      const catSel = document.getElementById('player-category');
+      if (catSel) {
+        const teamCats = getTeamCategories(t);
+        const defaultCat = state.activeCategory && state.activeCategory !== 'all' && teamCats.includes(state.activeCategory) ? state.activeCategory : teamCats[0];
+        catSel.innerHTML = teamCats.map(c => `<option value="${c}" ${c === defaultCat ? 'selected' : ''}>${c}</option>`).join('');
+      }
       document.getElementById('roster-modal-title').textContent = `Elenco • ${t.name}`;
       document.getElementById('roster-add-form').classList.toggle('hidden', !editable);
       renderRosterList();
@@ -1942,20 +2129,32 @@
       const t = getTeam(activeRosterTeamId);
       const editable = canEditTeam(activeRosterTeamId);
       const list = document.getElementById('roster-list');
-      if (!t.players || !t.players.length) {
-        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Nenhum jogador cadastrado neste elenco.</div>`;
+      const activeCat = state.activeCategory || 'all';
+      const players = (t.players || []).filter(p => activeCat === 'all' || (p.category || getTeamCategories(t)[0] || 'Sub-20') === activeCat);
+      if (!players.length) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Nenhum jogador cadastrado neste elenco${activeCat !== 'all' ? ' para ' + activeCat : ''}.</div>`;
         return;
       }
-      list.innerHTML = t.players.map(p => `
-        <div class="py-2.5 px-2 flex items-center justify-between text-xs">
-          <div class="flex items-center gap-3">
-            <span class="w-7 h-7 rounded-lg bg-slate-800 font-mono font-bold flex items-center justify-center text-emerald-400">#${p.num}</span>
-            <span class="font-bold text-white">${p.name}</span>
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-semibold text-slate-300">${p.pos}</span>
+      list.innerHTML = players.map(p => {
+        const pCat = p.category || getTeamCategories(t)[0] || 'Sub-20';
+        const disc = getPlayerSuspensionStatus(t.id, p.name, pCat);
+        return `
+          <div class="py-2.5 px-2 flex items-center justify-between gap-2 text-xs ${disc.suspended ? 'bg-rose-950/25 rounded-lg' : ''}">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              ${renderPlayerPhoto(p, 34)}
+              <span class="font-mono font-bold text-emerald-400">#${p.num}</span>
+              <span class="font-bold text-white">${p.name}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-semibold text-slate-300">${p.pos}</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/40 text-[10px] font-bold">${pCat}</span>
+              ${p.dob ? `<span class="text-[11px] text-slate-400">🎂 ${formatBirthDateBR(p.dob)}</span>` : ''}
+              ${p.cpf ? `<span class="text-[11px] font-mono text-slate-400">🪪 ${editable ? p.cpf : p.cpf.replace(/^(\d{3})\.(\d{3})\.(\d{3})-(\d{2})$/, '$1.***.***-$4')}</span>` : ''}
+              ${disc.yellowCount > 0 && !disc.suspended ? `<span class="px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-300 text-[10px] font-bold">🟨 ${disc.yellowCount} (Pendurado)</span>` : ''}
+              ${disc.suspended ? `<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase">🚫 SUSPENSO (${disc.reason})</span>` : ''}
+            </div>
+            ${editable ? `<button onclick="removePlayerFromRoster('${p.id}')" class="text-rose-400 hover:underline shrink-0">Remover</button>` : ''}
           </div>
-          ${editable ? `<button onclick="removePlayerFromRoster('${p.id}')" class="text-rose-400 hover:underline">Remover</button>` : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function addPlayerToRoster(customTeamId = null) {
@@ -1965,16 +2164,64 @@
       const numInput = document.getElementById(customTeamId ? 'my-player-num' : 'player-num');
       const nameInput = document.getElementById(customTeamId ? 'my-player-name' : 'player-name');
       const posInput = document.getElementById(customTeamId ? 'my-player-pos' : 'player-pos');
+      const catInput = document.getElementById(customTeamId ? 'my-player-category' : 'player-category');
+      const cpfInput = document.getElementById(customTeamId ? 'my-player-cpf' : 'player-cpf');
+      const dobInput = document.getElementById(customTeamId ? 'my-player-dob' : 'player-dob');
 
       const name = nameInput.value.trim();
-      if (!name) return alert('Digite o nome do jogador.');
+      const cpfRaw = cpfInput ? cpfInput.value.trim() : '';
+      const cpfDigits = cpfRaw.replace(/\D/g, '');
+      const dob = dobInput ? dobInput.value.trim() : '';
+      const photo = customTeamId ? tempMyPlayerPhoto : tempPlayerPhoto;
+
+      if (!photo) {
+        return alert('⚠️ A FOTO do jogador é obrigatória! Clique em "📷 Foto *" e envie uma imagem do atleta.');
+      }
+      if (!name) {
+        return alert('⚠️ Digite o nome completo do jogador.');
+      }
+      if (cpfDigits.length !== 11 || !isValidCPF(cpfRaw)) {
+        return alert('⚠️ Informe um CPF válido com 11 dígitos (000.000.000-00).');
+      }
+      if (!dob) {
+        return alert('⚠️ A DATA DE NASCIMENTO do jogador é obrigatória.');
+      }
+
+      // Verificar se CPF já está cadastrado no campeonato
+      const duplicateTeam = state.teams.find(team =>
+        (team.players || []).some(p => (p.cpf || '').replace(/\D/g, '') === cpfDigits)
+      );
+      if (duplicateTeam) {
+        return alert(`⚠️ Este CPF (${formatCPF(cpfRaw)}) já está cadastrado no time "${duplicateTeam.name}".`);
+      }
+
       const num = parseInt(numInput.value, 10) || ((t.players?.length || 0) + 1);
       const pos = posInput.value;
+      const category = catInput ? catInput.value : (getTeamCategories(t)[0] || 'Sub-20');
 
       if (!t.players) t.players = [];
-      t.players.push({ id: 'p' + Date.now(), num, name, pos });
+      t.players.push({
+        id: 'p' + Date.now(),
+        num,
+        name,
+        pos,
+        category,
+        cpf: formatCPF(cpfRaw),
+        dob,
+        photo
+      });
+
       numInput.value = '';
       nameInput.value = '';
+      if (cpfInput) cpfInput.value = '';
+      if (dobInput) dobInput.value = '';
+      if (customTeamId) {
+        tempMyPlayerPhoto = null;
+      } else {
+        tempPlayerPhoto = null;
+        const prev = document.getElementById('player-photo-preview');
+        if (prev) prev.innerHTML = '📷 Foto *';
+      }
       saveState();
       if (customTeamId) renderMyTeam();
       else renderRosterList();
@@ -2248,7 +2495,21 @@
       document.getElementById('modal-auth').classList.remove('hidden');
     }
 
+    function renderRegTeamCategoriesCheckboxes() {
+      const box = document.getElementById('reg-team-categories-checkboxes');
+      if (!box) return;
+      const cats = getCategories();
+      const defCat = (state.activeCategory && state.activeCategory !== 'all') ? state.activeCategory : (cats[0] || 'Sub-11');
+      box.innerHTML = cats.map(c => `
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 cursor-pointer text-xs font-semibold text-emerald-300">
+          <input type="checkbox" name="reg-team-cat-opt" value="${c}" ${c === defCat ? 'checked' : ''} class="accent-emerald-500" />
+          <span>${c}</span>
+        </label>
+      `).join('');
+    }
+
     function switchAuthTab(tab) {
+      if (tab === 'register') renderRegTeamCategoriesCheckboxes();
       document.getElementById('auth-login-view').classList.toggle('hidden', tab !== 'login');
       document.getElementById('auth-register-view').classList.toggle('hidden', tab !== 'register');
       document.getElementById('auth-admin-view').classList.toggle('hidden', tab !== 'admin');
@@ -2323,7 +2584,7 @@
       const abbr = (document.getElementById('reg-team-abbr').value.trim() || teamName.slice(0, 3)).toUpperCase();
       const color1 = document.getElementById('reg-team-color1').value;
       const color2 = document.getElementById('reg-team-color2').value;
-      const rawPlayers = document.getElementById('reg-initial-players').value.trim();
+      const rawPlayers = '';
 
       if (!name || !email || !pass || !teamName) return alert('Preencha nome, e-mail, senha e o nome do seu time.');
       if (state.coaches.some(c => c.email === email)) return alert('Este e-mail já está cadastrado.');
@@ -2345,8 +2606,10 @@
         });
       }
 
+      const checkedRegCats = Array.from(document.querySelectorAll('input[name="reg-team-cat-opt"]:checked')).map(el => el.value);
+      const finalRegCats = checkedRegCats.length ? checkedRegCats : [state.activeCategory && state.activeCategory !== 'all' ? state.activeCategory : 'Sub-11'];
       const teamId = 't' + Date.now();
-      state.teams.push({ id: teamId, name: teamName, abbr, color1, color2, style: 'classic', customLogo: null, logoShape: 'free', players });
+      state.teams.push({ id: teamId, category: finalRegCats[0], categories: finalRegCats, name: teamName, abbr, color1, color2, style: 'classic', customLogo: null, logoShape: 'free', players });
       state.coaches.push({ id: 'c' + Date.now(), name, email, pass, teamId });
       state.currentUser = { role: 'coach', name, email, teamId };
       saveState();
@@ -2354,6 +2617,21 @@
     renderAuthHeader();
       closeModal('modal-auth');
       switchTab('myteam');
+    }
+
+
+    function saveMyTeamCategories(teamId) {
+      if (!canEditTeam(teamId)) return;
+      const t = getTeam(teamId);
+      const checked = Array.from(document.querySelectorAll('input[name="my-team-cat-opt"]:checked')).map(el => el.value);
+      if (!checked.length) return alert('Selecione pelo menos uma categoria Sub.');
+      t.categories = checked;
+      t.category = checked[0];
+      saveState();
+      renderMyTeam();
+      renderTeams();
+      renderStandings();
+      alert('Categorias do clube atualizadas!');
     }
 
     function renderMyTeam() {
@@ -2394,33 +2672,84 @@
           <button onclick="openTeamModal('${t.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">🎨 Editar Escudo & Cores</button>
         </div>
 
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base font-bold uppercase text-emerald-400">Categorias Sub que o Clube Disputa</h3>
+              <p class="text-[11px] text-slate-400">Marque todas as categorias Sub em que o seu time participa (cada categoria terá seus próprios jogadores)</p>
+            </div>
+            <button onclick="saveMyTeamCategories('${t.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Salvar Categorias do Clube</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${getCategories().map(c => {
+              const checked = getTeamCategories(t).includes(c) ? 'checked' : '';
+              return `
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer text-xs font-bold text-emerald-300">
+                  <input type="checkbox" name="my-team-cat-opt" value="${c}" ${checked} class="accent-emerald-500" />
+                  <span>${c}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <h3 class="font-display text-lg font-bold uppercase">Lançar Jogadores no Meu Elenco</h3>
-          <div class="grid grid-cols-12 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
-            <input id="my-player-num" type="number" min="1" max="99" placeholder="Nº" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-center" />
-            <input id="my-player-name" type="text" placeholder="Nome completo do atleta" class="col-span-5 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
-            <select id="my-player-pos" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs">
-              <option value="GOL">GOL - Goleiro</option>
-              <option value="ZAG">ZAG - Zagueiro</option>
-              <option value="LAT">LAT - Lateral</option>
-              <option value="VOL">VOL - Volante</option>
-              <option value="MEI">MEI - Meia</option>
-              <option value="ATA" selected>ATA - Atacante</option>
-            </select>
-            <button onclick="addPlayerToRoster('${t.id}')" class="col-span-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold">+ Lançar</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-lg font-bold uppercase">Lançar Jogadores por Categoria Sub</h3>
+            <span class="text-[11px] text-amber-300 font-semibold">* Obrigatório: Foto, CPF e Data de Nascimento</span>
+          </div>
+          <div class="space-y-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <label class="col-span-3 sm:col-span-2 flex flex-col items-center justify-center cursor-pointer bg-slate-900 hover:bg-slate-800 border border-amber-500/50 rounded-lg py-1.5 text-[10px] text-emerald-300 font-bold" title="Foto Obrigatória do Atleta">
+                <span id="my-player-photo-preview">📷 Foto *</span>
+                <input id="my-player-photo-file" type="file" accept="image/*" onchange="handlePlayerPhotoInput(event, true)" class="hidden" />
+              </label>
+              <input id="my-player-num" type="number" min="1" max="99" placeholder="Nº" class="col-span-2 sm:col-span-1 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-2 text-xs text-center" />
+              <input id="my-player-name" type="text" placeholder="Nome completo do atleta *" class="col-span-7 sm:col-span-5 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+              <select id="my-player-pos" class="col-span-6 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-2 text-xs">
+                <option value="GOL">GOL - Goleiro</option>
+                <option value="ZAG">ZAG - Zagueiro</option>
+                <option value="LAT">LAT - Lateral</option>
+                <option value="VOL">VOL - Volante</option>
+                <option value="MEI">MEI - Meia</option>
+                <option value="ATA" selected>ATA - Atacante</option>
+              </select>
+              <select id="my-player-category" class="col-span-6 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-2 text-xs font-bold text-emerald-300">
+                ${getTeamCategories(t).map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-6 sm:col-span-5">
+                <input id="my-player-cpf" type="text" maxlength="14" oninput="this.value = formatCPF(this.value)" placeholder="CPF * (000.000.000-00)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono" />
+              </div>
+              <div class="col-span-6 sm:col-span-4">
+                <input id="my-player-dob" type="date" title="Data de Nascimento *" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200" />
+              </div>
+              <button onclick="addPlayerToRoster('${t.id}')" class="col-span-12 sm:col-span-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg py-2 text-xs font-bold">+ Lançar Atleta</button>
+            </div>
           </div>
 
           <div class="divide-y divide-slate-800">
-            ${(t.players || []).map(p => `
-              <div class="py-3 px-2 flex items-center justify-between text-xs">
-                <div class="flex items-center gap-3">
-                  <span class="w-8 h-8 rounded-lg bg-slate-800 font-mono font-bold flex items-center justify-center text-emerald-400">#${p.num}</span>
-                  <span class="font-bold text-sm text-white">${p.name}</span>
-                  <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-300">${p.pos}</span>
+            ${(t.players || []).map(p => {
+              const pCat = p.category || getTeamCategories(t)[0] || 'Sub-20';
+              const disc = getPlayerSuspensionStatus(t.id, p.name, pCat);
+              return `
+                <div class="py-3 px-2 flex items-center justify-between gap-2 text-xs ${disc.suspended ? 'bg-rose-950/25 rounded-lg' : ''}">
+                  <div class="flex items-center gap-3 flex-wrap">
+                    ${renderPlayerPhoto(p, 36)}
+                    <span class="font-mono font-bold text-emerald-400">#${p.num}</span>
+                    <span class="font-bold text-sm text-white">${p.name}</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-300">${p.pos}</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/40 text-[10px] font-bold">${pCat}</span>
+              ${p.dob ? `<span class="text-[11px] text-slate-400">🎂 ${formatBirthDateBR(p.dob)}</span>` : ''}
+              ${p.cpf ? `<span class="text-[11px] font-mono text-slate-400">🪪 ${editable ? p.cpf : p.cpf.replace(/^(\d{3})\.(\d{3})\.(\d{3})-(\d{2})$/, '$1.***.***-$4')}</span>` : ''}
+                    ${disc.yellowCount > 0 && !disc.suspended ? `<span class="px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-300 text-[10px] font-bold">🟨 ${disc.yellowCount} (Pendurado)</span>` : ''}
+                    ${disc.suspended ? `<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase">🚫 SUSPENSO (${disc.reason})</span>` : ''}
+                  </div>
+                  <button onclick="removePlayerFromRoster('${p.id}', '${t.id}')" class="text-rose-400 hover:underline shrink-0">Excluir</button>
                 </div>
-                <button onclick="removePlayerFromRoster('${p.id}', '${t.id}')" class="text-rose-400 hover:underline">Excluir</button>
-              </div>
-            `).join('') || `<div class="text-center py-6 text-xs text-slate-500">Nenhum jogador cadastrado ainda.</div>`}
+              `;
+            }).join('') || `<div class="text-center py-6 text-xs text-slate-500">Nenhum jogador cadastrado ainda.</div>`}
           </div>
         </div>
       `;
@@ -2595,13 +2924,17 @@
       const notes = document.getElementById('ref-notes').value || 'Sem observações adicionais.';
 
       const buildRosterRows = team => {
+        const matchCat = m.category || 'Sub-20';
+        const catPlayers = (team.players || []).filter(p => (p.category || getTeamCategories(team)[0] || 'Sub-20') === matchCat);
         const rows = [];
         for (let i = 0; i < 14; i++) {
-          const p = (team.players || [])[i];
+          const p = catPlayers[i];
+          const disc = p ? getPlayerSuspensionStatus(team.id, p.name, matchCat) : null;
+          const docInfo = p && (p.cpf || p.dob) ? ` <span style="color:#4b5563;font-size:9px;">(${p.dob ? formatBirthDateBR(p.dob) : ''}${p.cpf ? ' • CPF: ' + p.cpf : ''})</span>` : '';
           rows.push(`
-            <tr class="border-b border-gray-300">
+            <tr class="border-b border-gray-300 ${disc && disc.suspended ? 'bg-red-100' : ''}">
               <td class="border-r border-gray-400 px-1.5 py-1 text-center font-bold">${p ? p.num : ''}</td>
-              <td class="border-r border-gray-400 px-2 py-1">${p ? p.name : ''}</td>
+              <td class="border-r border-gray-400 px-2 py-1">${p ? p.name + docInfo + (disc && disc.suspended ? ' <strong style="color:#b91c1c;">[SUSPENSO]</strong>' : '') : ''}</td>
               <td class="px-1.5 py-1 text-center">${p ? p.pos : ''}</td>
             </tr>
           `);
