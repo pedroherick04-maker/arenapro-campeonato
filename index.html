@@ -1,3 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArenaPro — Gestão de Campeonato & Match Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    .font-display {
+      font-family: 'Oswald', sans-serif;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes cardFlip {
+      0% { transform: perspective(600px) rotateY(90deg) scale(0.6); opacity: 0; }
+      60% { transform: perspective(600px) rotateY(-10deg) scale(1.05); opacity: 1; }
+      100% { transform: perspective(600px) rotateY(0deg) scale(1); opacity: 1; }
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-8px, 6px); }
+      30% { transform: translate(8px, -6px); }
+      45% { transform: translate(-6px, -4px); }
+      60% { transform: translate(6px, 4px); }
+      75% { transform: translate(-4px, 2px); }
+    }
+    .animate-pop { animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-card { animation: cardFlip 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-shake { animation: screenShake 0.45s ease-in-out; }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #print-sheet-area, #print-sheet-area * {
+        visibility: visible !important;
+      }
+      #print-sheet-area {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 12mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+  <div id="fx-overlay" class="fixed inset-0 z-50 pointer-events-none hidden flex items-center justify-center bg-black/65 backdrop-blur-xs">
+    <canvas id="fx-canvas" class="absolute inset-0 w-full h-full"></canvas>
+    <div id="fx-content" class="relative z-10 text-center px-6"></div>
+  </div>
+
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/50 font-display font-bold text-xl text-white">
+          AP
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="champ-title-display" class="font-display text-xl font-bold tracking-wide uppercase text-white">Copa ArenaPro 2026</h1>
+            <button onclick="editChampName()" title="Renomear Campeonato" class="admin-only hidden text-slate-400 hover:text-emerald-400 text-xs">✏️</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-0.5">
+            <p class="text-xs text-slate-400">Gestão Oficial • Match Center • Transmissão & Súmula</p>
+            <select id="global-category-select" onchange="setActiveCategory(this.value)" class="bg-slate-900 border border-emerald-500/40 text-emerald-300 rounded-lg px-2 py-0.5 text-[11px] font-bold"></select>
+            <button onclick="openCategoryModal()" class="admin-only hidden px-2 py-0.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/50 text-[11px] font-bold">+ Categoria Sub</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <button onclick="switchTab('standings')" data-tab="standings" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Classificação</button>
+        <button onclick="switchTab('matches')" data-tab="matches" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Jogos & Mata-Mata</button>
+        <button onclick="switchTab('matchcenter')" data-tab="matchcenter" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Match Center</button>
+
+        <button onclick="switchTab('teams')" data-tab="teams" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Times & Elencos</button>
+        <button id="nav-my-team" onclick="switchTab('myteam')" data-tab="myteam" class="nav-btn hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950/70 text-emerald-300 border border-emerald-700/50 transition">Meu Time</button>
+        <button onclick="switchTab('awards')" data-tab="awards" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Premiações</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleSound()" id="sound-toggle-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700" title="Alternar Som">
+          🔊 Som On
+        </button>
+        <button onclick="openMatchModal()" class="admin-only hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">
+          + Partida
+        </button>
+        <div id="auth-header-box"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <section id="tab-standings" class="tab-section space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl font-bold uppercase tracking-wide">Tabela de Classificação</h2>
+          <p class="text-xs text-slate-400">Atualizada automaticamente ao encerrar partidas • Critérios: Pts, Vitórias, Saldo, Gols Pró</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-emerald-500/30 border border-emerald-500"></span> Zona Classificação (G4)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-rose-500/30 border border-rose-500"></span> Zona Rebaixamento (Z2)</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
+              <tr>
+                <th class="py-3.5 px-4 w-12 text-center">#</th>
+                <th class="py-3.5 px-4">Clube</th>
+                <th class="py-3.5 px-3 text-center font-bold text-white">PTS</th>
+                <th class="py-3.5 px-3 text-center">J</th>
+                <th class="py-3.5 px-3 text-center">V</th>
+                <th class="py-3.5 px-3 text-center">E</th>
+                <th class="py-3.5 px-3 text-center">D</th>
+                <th class="py-3.5 px-3 text-center">GP</th>
                 <th class="py-3.5 px-3 text-center">GC</th>
                 <th class="py-3.5 px-3 text-center">SG</th>
                 <th class="py-3.5 px-4 text-center">%</th>
