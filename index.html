@@ -686,7 +686,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'arenapro_state_v11';
+    const STORAGE_KEY = 'arenapro_state_v12';
 
     const defaultState = {
       champName: 'Copa ArenaPro 2026',
@@ -1681,13 +1681,6 @@
 
       const team = getTeam(side === 'home' ? m.homeId : m.awayId);
       const matchCat = m.category || 'Sub-20';
-      const discCheck = getPlayerSuspensionStatus(team.id, player, matchCat);
-      if (discCheck.suspended) {
-        if (!confirm(`⚠️ ATENÇÃO: O jogador "${player}" está SUSPENSO nesta partida (${discCheck.reason} na categoria ${matchCat}). Deseja registrar mesmo assim?`)) {
-          return;
-        }
-      }
-      const matchCat = m.category || 'Sub-20';
       const catPlayers = (team.players || []).filter(p => (p.category || getTeamCategories(team)[0] || 'Sub-20') === matchCat);
       const datalist = document.getElementById('ev-player-suggestions');
       datalist.innerHTML = catPlayers.map(p => {
@@ -1728,6 +1721,13 @@
       const subtype = document.getElementById('ev-subtype').value;
       const playerIn = document.getElementById('ev-player-in').value.trim();
 
+      const teamForDisc = getTeam(side === 'home' ? m.homeId : m.awayId);
+      const discCheck = getPlayerSuspensionStatus(teamForDisc.id, player, m.category || 'Sub-20');
+      if (discCheck.suspended && (type === 'goal' || type === 'yellow' || type === 'red' || type === 'sub')) {
+        if (!confirm(`⚠️ ATENÇÃO: O jogador "${player}" está SUSPENSO nesta partida (${discCheck.reason}). Deseja registrar mesmo assim?`)) {
+          return;
+        }
+      }
       const ev = { id: 'e' + Date.now(), min, side, type, subtype, player, playerIn };
       m.events.push(ev);
 
